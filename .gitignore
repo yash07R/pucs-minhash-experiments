@@ -1,0 +1,10 @@
+*.npy
+*.npz
+*.bin
+*.csv
+*.txt
+*.log
+__pycache__/
+*.pyc
+pucs_sequential
+cws_sequential
