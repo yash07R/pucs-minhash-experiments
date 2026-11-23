@@ -93,15 +93,4 @@ run_scatter(
     output_file=f'{BASE}/results/chembl_binary/correlation/chembl_binary_scatter_final.png',
     n_pairs=10000)
 
-# ChEMBL Float
-run_scatter(
-    f'{BASE}/chembl_morgan_vectors_norm.txt',
-    {128: f'{BASE}/chembl_norm_hashes_128.npy',
-     512: f'{BASE}/chembl_norm_hashes_512.npy'},
-    f'{BASE}/chembl_float_subset_gt.npz',
-    n_db=197000,
-    title='ChEMBL Normalized Float Morgan Vectors',
-    output_file=f'{BASE}/results/chembl_float/correlation/chembl_float_scatter_final.png',
-    n_pairs=10000)
-
 print('\nALL DONE!')

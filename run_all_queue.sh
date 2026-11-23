@@ -22,27 +22,6 @@ for n_hashes in [128, 256, 512]:
 print('Binary hashing DONE!')
 "
 
-# 2. Hash ChEMBL Float L=128 and L=256 (512 already done)
-echo "=== Step 2: Hashing ChEMBL Float L=128,256 ==="
-python3 -c "
-import sys, numpy as np
-sys.path.insert(0, '/media/8TB-2/sai_pucs')
-from pucs_hasher_mp import hash_database_multiprocess
-vectors = []
-with open('/media/8TB-2/sai_pucs/chembl_morgan_vectors_norm.txt') as f:
-    h = f.readline().split(); nr,nd = int(h[0]),int(h[1])
-    for _ in range(nr):
-        p = f.readline().split()
-        vectors.append(np.array(p[1:], dtype=np.float32))
-vectors = np.stack(vectors)
-for n_hashes in [128, 256]:
-    print(f'Hashing float L={n_hashes}...')
-    hash_database_multiprocess(vectors=vectors[:197000], dim=nd,
-        n_hashes=n_hashes, n_workers=56, seed=42,
-        output_file=f'/media/8TB-2/sai_pucs/chembl_norm_hashes_{n_hashes}.npy')
-print('Float L=128,256 hashing DONE!')
-"
-
 # 3. Hash DeepLab L=128 and L=256 (512 already done)
 echo "=== Step 3: Hashing DeepLab L=128,256 ==="
 python3 -c "
@@ -132,17 +111,6 @@ np.savez('$RESULTS_FILE', **kwargs)
 print(f'Saved to $RESULTS_FILE')
 "
 }
-
-# 4. ChEMBL Float Recall (L=128, 256, 512)
-echo "=== Step 4: ChEMBL Float Recall ==="
-for L in 128 256 512; do
-    run_recall \
-        /media/8TB-2/sai_pucs/chembl_morgan_vectors_norm.txt \
-        197000 3000 $L \
-        /media/8TB-2/sai_pucs/chembl_norm_hashes_${L}.npy \
-        /media/8TB-2/sai_pucs/results/chembl_float/recall/chembl_float_recall_L${L}.npz \
-        "ChEMBL_Float" 1000
-done
 
 # 5. ChEMBL Binary Recall (L=128, 256, 512)
 echo "=== Step 5: ChEMBL Binary Recall ==="

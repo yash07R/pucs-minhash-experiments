@@ -21,7 +21,7 @@ Not included: data files, compiled binaries, and the polygon (Cemetery/Parks/Spo
 ## Paper figures
 | Paper item | Script |
 |---|---|
-| Fig 13, ChEMBL ECFP4 binary scatter | `run_scatter_final.py` (the ChEMBL Float block at the end is not used in the paper) |
+| Fig 13, ChEMBL ECFP4 binary scatter | `run_scatter_final.py` |
 | Fig 16, DeepLab scatter | `run_correlation_binary_deeplab_fast.py` |
 | Fig 17, MAE and correlation vs L | `run_mae_vs_l_v2.py` |
 | Fig 18, linear-search recall vs L | `run_recall_vs_hashes_v2.py` (data from `run_all_queue.sh`) |
@@ -29,7 +29,7 @@ Not included: data files, compiled binaries, and the polygon (Cemetery/Parks/Spo
 | Table 9, indexing and query time | `measure_indexing_time.py`, `generate_paper_artifacts.py`, `make_table_png.py` |
 
 `run_all_queue.sh` hashes ChEMBL Binary (180,000 vectors) and DeepLab (15,000 vectors) at several signature lengths and runs the recall experiment.
-`rerun_without_float.sh` only writes `run_mae_vs_l_v2.py`, `run_recall_vs_hashes_v2.py` and `run_qps_v2.py`; run them afterwards with `python3`.
+`run_mae_vs_l_v2.py`, `run_recall_vs_hashes_v2.py` and `run_qps_v2.py` are in this repo; run them with `python3`.
 Figs 14, 15 (SureChEMBL/ZINC20) and the polygon figures are not produced by this code.
 
 ## Preprocessing
@@ -43,7 +43,7 @@ Figs 14, 15 (SureChEMBL/ZINC20) and the polygon figures are not produced by this
 - `run_deeplab_baselines.py`, `run_quadtree_baselines.py`: the same baselines on DeepLab and the quadtree sets.
 - `run_quadtree_pucs_lsh.py`: PUCS estimation and LSH on the four quadtree sets (Cemetery and Sports, small and large), 100,000 database vectors, 1,000 queries, L = 512, band configurations (3,3), (3,5), (32,16), (64,8), (128,4).
 - `run_molecular_estimation.py`: PUCS vs CWS estimation on SureChEMBL and ZINC (L = 512, first 100,000 vectors as database, 1,000 pairs). Environment variables: N_DB, N_Q, L, WORKERS.
-- `run_timing_v2.py`: hashing time of PUCS, CWS (C programs) and Chum (external, see below).
+- `time_hashing.sh`: hashing time of PUCS (sorted and plain), CWS and Chum (C and C++ programs; see "Hashing time" below).
 - `sparsity_check.py`: non-zeros per vector, non-zero ratio, mean non-zero value. Sample sizes: first 20,000 vectors (quadtree sets, DeepLab), 100,000 (SureChEMBL, ZINC), 180,000 (ChEMBL).
 - `check_cws_formula.py`: tests the CWS sampler with and without the e^r factor against J_wt and J_prod.
 - `check_mips_small.py`, `check_mips_sports.py`: how well inner-product search finds the true J_prod neighbours on the quadtree sets.
@@ -54,7 +54,7 @@ Figs 14, 15 (SureChEMBL/ZINC20) and the polygon figures are not produced by this
 - Pascal VOC 2012.
 - SureChEMBL and ZINC20 databases and queries, as `.npz` files with a `vectors` array.
 - Quadtree vectors of the polygon sets (Cemetery, Sports): CSV files, first column is an id. About 2.5 GB for the small sets and 11.3 GB for the large sets.
-- Chum LSH baseline: the external `chumlshmpi` program (not ours), used by `run_timing_v2.py`.
+- Chum LSH baseline: the external `chumlshmpi` program (not ours), used only for the earlier hashing-time numbers. The current ones come from `chum_sequential.c`.
 
 ## Hashing time (rebuttal table)
 `time_hashing.sh` times single-thread hashing (10,000 vectors, L=512, seed 42) of PUCS with
@@ -72,12 +72,10 @@ Notes:
   come from the Python code (`pucs_hasher_mp.py`, run by `run_all_queue.sh`).
 - Early stopping does not change the hash in Python: `speedup/compare.py` gives 240000/240000
   identical hashes (226.7x fewer arrivals checked, but only 1.1x faster in Python).
-- In C++ the coins are drawn from a stream in visiting order, so `pucs_hasher.cpp` (plain) and
-  `pucs_hasher_sorted.cpp` give different values for the same seed (19.8% of DeepLab hash values differ),
-  but the same distribution. With a separate seed per vector (`*_dump.cpp`, seed i*1009), both estimate
-  J_prod equally well on 5000 DeepLab pairs at L=512: plain MAE 0.0154, bias +0.0019, r 0.9960;
-  sorted MAE 0.0157, bias +0.0016, r 0.9956.
-- `pucs_sequential.c` is the plain timing baseline; `pucs_hasher.cpp` is the C++ port of the Python hasher.
+- In C++ the coins are drawn from a stream in visiting order, so the sorted and the plain C++ versions
+  give different values for the same seed, but the same distribution (the first accepted arrival of each
+  coordinate is geometric in either order). Only the Python versions are bit-identical (`speedup/compare.py`).
+- `pucs_sequential.c` is the plain C timing baseline.
 - Bias: the small negative mean error is seed noise (`bias_by_hash.py`, `bias_molecular.py`).
 - Python hashes labels with `hash()`. Use `PYTHONHASHSEED=0` to reproduce hash files exactly.
 - The DeepLab hash files for L=128, 256 and 512 were made in separate runs, so they are not nested.

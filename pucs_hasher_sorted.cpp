@@ -1,9 +1,9 @@
 /* =====================================================================
  * pucs_hasher_sorted.cpp — PUCS with sorted early-stopping speedup
  *
- * Same algorithm as pucs_hasher.cpp but visits dimensions in
+ * Same algorithm as the plain PUCS C++ hasher (not in this repo) but visits dimensions in
  * descending order of X[r] and stops scanning dimension r once
- * T[h][r][k] >= earliest_time. Hash values are identical to baseline.
+ * T[h][r][k] >= earliest_time. Same hash distribution as the plain version (the Python versions are bit-identical, see speedup/compare.py).
  *
  * BUILD:
  *   g++ -O2 -std=c++17 -o pucs_hasher_sorted pucs_hasher_sorted.cpp -lm
