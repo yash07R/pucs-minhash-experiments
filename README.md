@@ -55,3 +55,33 @@ Figs 14, 15 (SureChEMBL/ZINC20) and the polygon figures are not produced by this
 - SureChEMBL and ZINC20 databases and queries, as `.npz` files with a `vectors` array. TODO: source.
 - Quadtree vectors of the polygon sets (Cemetery, Sports): CSV files, first column is an id. TODO: source and size.
 - Chum LSH baseline: the external `chumlshmpi` program (not ours), used by `run_timing_v2.py`.
+
+## Hashing time (rebuttal table)
+`time_hashing.sh` times single-thread hashing (10,000 vectors, L=512, seed 42) of PUCS with
+early stopping (`pucs_hasher_sorted`), plain PUCS (`pucs_sequential`), CWS (`cws_sequential`)
+and Chum (`chum_sequential`). Input files are `<dataset>_10000.bin` (int32 rows, int32 cols,
+then float32 row-major). Build: `g++ -O2 -std=c++17 -o pucs_hasher_sorted pucs_hasher_sorted.cpp`,
+and `gcc -O2 -o X X.c -lm` for each `.c` file.
+
+Our run (ms per vector): ChEMBL 0.79 / 1.25 / 1.24 / 0.67, SureChEMBL 0.80 / 1.21 / 1.14 / 0.66,
+ZINC 0.87 / 1.28 / 1.31 / 0.67, DeepLab 2.67 / 4.84 / 9.91 / 0.61
+(PUCS-sorted / PUCS-plain / CWS / Chum). Timings vary by about 10% between runs.
+
+Notes:
+- The timing programs discard the hashes and use one label for all vectors. The paper's hash files
+  come from the Python code (`pucs_hasher_mp.py`, run by `run_all_queue.sh`).
+- Early stopping does not change the hash in Python: `speedup/compare.py` gives 240000/240000
+  identical hashes (226.7x fewer arrivals checked, but only 1.1x faster in Python).
+- In C++ the coins are drawn from a stream in visiting order, so `pucs_hasher.cpp` (plain) and
+  `pucs_hasher_sorted.cpp` give different values for the same seed (19.8% of DeepLab hash values differ),
+  but the same distribution. With a separate seed per vector (`*_dump.cpp`, seed i*1009), both estimate
+  J_prod equally well on 5000 DeepLab pairs at L=512: plain MAE 0.0154, bias +0.0019, r 0.9960;
+  sorted MAE 0.0157, bias +0.0016, r 0.9956.
+- `pucs_sequential.c` is the plain timing baseline; `pucs_hasher.cpp` is the C++ port of the Python hasher.
+- Bias: the small negative mean error is seed noise (`bias_by_hash.py`, `bias_molecular.py`).
+- Python hashes labels with `hash()`. Use `PYTHONHASHSEED=0` to reproduce hash files exactly.
+- The DeepLab hash files for L=128, 256 and 512 were made in separate runs, so they are not nested.
+- Several scripts hard-code `/media/8TB-2/sai_pucs`; change `BASE`.
+- The CWS parts of `run_baselines.py` (Experiment 2) and `run_deeplab_baselines.py` compare exact
+  J_wt with J_prod, not CWS estimates.
+- ChEMBL Float is not in the paper.
