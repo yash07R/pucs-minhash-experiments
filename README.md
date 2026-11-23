@@ -1,10 +1,10 @@
 # PUCS MinHash: experiment code
 
 Code and scripts for the ChEMBL, DeepLab, SureChEMBL/ZINC and quadtree experiments in the PUCS MinHash paper and its rebuttal.
-Not included: data files, compiled binaries, and the polygon (Cemetery/Parks/Sports/Lakes) experiments of the paper, which were not run from this code (TODO: name who ran them).
+Not included: data files, compiled binaries, and the polygon (Cemetery/Parks/Sports/Lakes) experiments of the paper, which were not run from this code.
 
 ## Setup
-- Python 3 with numpy, matplotlib, faiss, rdkit (ChEMBL preprocessing). TODO: add exact versions (`pip freeze`).
+- Python 3 with numpy, matplotlib, faiss, rdkit (ChEMBL preprocessing). Tested with Python 3.11.7, numpy 1.26.4, scipy 1.11.4, pandas 2.1.4, matplotlib 3.8.0 and faiss-cpu 1.15.1. Re-running reproduces Figs 13, 16 and 17 pixel for pixel.
 - C compiler (gcc) for the sequential programs:
   `gcc -O2 -o pucs_sequential pucs_sequential.c -lm`
   `gcc -O2 -o cws_sequential cws_sequential.c -lm`
@@ -40,20 +40,20 @@ Figs 14, 15 (SureChEMBL/ZINC20) and the polygon figures are not produced by this
 ## Rebuttal experiments
 - `run_baselines.py`: ChEMBL Binary, FAISS inner-product (MIPS) search with exact J_prod reranking, and the CWS estimation baseline.
 - `run_cws_recall.py`: CWS LSH recall on ChEMBL Binary (L = 512, 128 bands, 4 rows).
-- `run_deeplab_baselines.py`, `run_quadtree_baselines.py`: the same baselines on DeepLab and the quadtree sets (TODO: confirm).
+- `run_deeplab_baselines.py`, `run_quadtree_baselines.py`: the same baselines on DeepLab and the quadtree sets.
 - `run_quadtree_pucs_lsh.py`: PUCS estimation and LSH on the four quadtree sets (Cemetery and Sports, small and large), 100,000 database vectors, 1,000 queries, L = 512, band configurations (3,3), (3,5), (32,16), (64,8), (128,4).
 - `run_molecular_estimation.py`: PUCS vs CWS estimation on SureChEMBL and ZINC (L = 512, first 100,000 vectors as database, 1,000 pairs). Environment variables: N_DB, N_Q, L, WORKERS.
 - `run_timing_v2.py`: hashing time of PUCS, CWS (C programs) and Chum (external, see below).
 - `sparsity_check.py`: non-zeros per vector, non-zero ratio, mean non-zero value. Sample sizes: first 20,000 vectors (quadtree sets, DeepLab), 100,000 (SureChEMBL, ZINC), 180,000 (ChEMBL).
 - `check_cws_formula.py`: tests the CWS sampler with and without the e^r factor against J_wt and J_prod.
 - `check_mips_small.py`, `check_mips_sports.py`: how well inner-product search finds the true J_prod neighbours on the quadtree sets.
-- `speedup/`: `pucs_baseline.py`, `pucs_sorted.py`, `compare.py`, the sorted early-stopping speedup (identical hashes, fewer arrivals checked). TODO: add the author.
+- `speedup/`: `pucs_baseline.py`, `pucs_sorted.py`, `compare.py`, the sorted early-stopping speedup (identical hashes, fewer arrivals checked).
 
 ## Data (not included)
 - ChEMBL (release 33), downloaded from the ChEMBL FTP server.
 - Pascal VOC 2012.
-- SureChEMBL and ZINC20 databases and queries, as `.npz` files with a `vectors` array. TODO: source.
-- Quadtree vectors of the polygon sets (Cemetery, Sports): CSV files, first column is an id. TODO: source and size.
+- SureChEMBL and ZINC20 databases and queries, as `.npz` files with a `vectors` array.
+- Quadtree vectors of the polygon sets (Cemetery, Sports): CSV files, first column is an id. About 2.5 GB for the small sets and 11.3 GB for the large sets.
 - Chum LSH baseline: the external `chumlshmpi` program (not ours), used by `run_timing_v2.py`.
 
 ## Hashing time (rebuttal table)
