@@ -8,3 +8,7 @@ __pycache__/
 *.pyc
 pucs_sequential
 cws_sequential
+chum_sequential
+pucs_hasher_sorted
+.DS_Store
+!requirements.txt
