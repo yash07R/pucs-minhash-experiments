@@ -142,3 +142,5 @@ Not included in the repository:
 - The small negative mean error on SureChEMBL and ZINC varies with the seed (`bias_by_hash.py`, `bias_molecular.py`).
 - The DeepLab hash files for L = 128, 256 and 512 come from separate runs, so they are not nested.
 - The CWS parts of `run_chembl_baselines.py` (experiment 2) and `run_deeplab_baselines.py` compare exact J_wt with J_prod, not CWS estimates.
+
+See `HOW_TO_RUN.md` for how to run the experiments on new data.
