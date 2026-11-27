@@ -27,6 +27,14 @@ H_q  = np.array([h.compute_all_hashes(q, f'q_{i}')  for i, q in enumerate(Q)])
 - The scripts do `from pucs_hasher import PUCSHasher` and add `/media/8TB-2/sai_pucs` to the Python path, where the lab machine keeps a copy of the hasher. In a fresh clone, run them from the repo root with `PYTHONPATH=pucs`, for example `PYTHONPATH=pucs python experiments/estimation/run_molecular_estimation.py`.
 - Paths are hard-coded in most scripts (for example `/media/8TB-2/sai_pucs`).
 
+## Datasets and the scripts that use them
+| Dataset | Format | Scripts |
+|---|---|---|
+| ChEMBL Binary (ECFP4, 180,000 database vectors, 3,000 queries) | text vectors, plus ground truth `.npz` | `experiments/retrieval/run_chembl_baselines.py`, `experiments/retrieval/run_cws_recall.py`, `experiments/retrieval/run_all_queue.sh`, `experiments/retrieval/run_band_sweep.py`, `experiments/retrieval/run_recall_vs_hashes.py`, `experiments/estimation/run_chembl_scatter.py`, `experiments/estimation/run_deeplab_scatter.py`, `experiments/estimation/run_mae_vs_l.py`, `experiments/estimation/bias_by_hash.py`, `experiments/runtime/time_hashing.sh` |
+| DeepLab (15,000 database vectors, 2,125 queries) | text vectors | `experiments/retrieval/run_deeplab_baselines.py`, `experiments/retrieval/run_all_queue.sh`, `experiments/retrieval/run_band_sweep.py`, `experiments/retrieval/run_recall_vs_hashes.py`, `experiments/estimation/run_deeplab_scatter.py`, `experiments/estimation/run_mae_vs_l.py`, `experiments/estimation/bias_by_hash.py`, `experiments/runtime/time_hashing.sh` |
+| SureChEMBL and ZINC | `.npz` with a `vectors` array | `experiments/estimation/run_molecular_estimation.py`, `experiments/estimation/bias_molecular.py`, `preprocessing/sparsity_check.py`, `experiments/runtime/time_hashing.sh` |
+| Quadtree sets (Cemetery and Sports, small and large) | quadtree files (header line, then id and values) | `experiments/retrieval/run_quadtree_baselines.py`, `experiments/retrieval/run_quadtree_pucs_lsh.py`, `experiments/retrieval/check_mips_small.py`, `experiments/retrieval/check_mips_sports.py`, `experiments/estimation/check_cws_formula.py`, `preprocessing/sparsity_check.py` |
+
 ## 3. Rebuttal experiments: what each script does and what to edit
 | Script | What it does | What to edit for new data |
 |---|---|---|
@@ -45,6 +53,14 @@ H_q  = np.array([h.compute_all_hashes(q, f'q_{i}')  for i, q in enumerate(Q)])
 | `experiments/estimation/bias_molecular.py` | The same check on SureChEMBL and ZINC with three seeds. Imports `experiments/estimation/run_molecular_estimation.py` and uses its `N_DB`, `N_Q` and `.npz` paths. | The `SEEDS` environment variable (default `42,1,2`) and the settings of `experiments/estimation/run_molecular_estimation.py`. |
 
 Build the timing programs (run `experiments/runtime/time_hashing.sh` from the folder that holds the built programs and the `.bin` files): `gcc -O2 -o pucs_sequential baselines/pucs_sequential.c -lm` (same for `cws_sequential` and `chum_sequential`) and `g++ -O2 -std=c++17 -o pucs_hasher_sorted pucs/pucs_hasher_sorted.cpp`.
+
+## What to know before using new data
+- `run_molecular_estimation.py` was tested on a small new `.npz` (600 random vectors, 256 dimensions); it ran after changing only the file path in `SETS`. The other scripts have not been tested on new data.
+- Each script reads one input format (see the table in section 3). Convert your data to that format first.
+- `run_chembl_baselines.py` and `run_cws_recall.py` need a ChEMBL ground-truth `.npz` (see section 1). `run_deeplab_baselines.py` reads no ground-truth file.
+- `run_quadtree_pucs_lsh.py` reads only the quadtree layout (a header line, then an id and the values on each line, separated by spaces). To use it on other data, write your vectors in that layout.
+- Most scripts have hard-coded paths and sizes (see the appendix).
+- The polygon experiments (Cemetery, Parks, Sports, Lakes figures) are not in this repository.
 
 ## 4. Known issues
 - The CWS rows in Experiment 2 of `experiments/retrieval/run_chembl_baselines.py` and in `experiments/retrieval/run_deeplab_baselines.py` compare exact J_wt with J_prod, not CWS estimates. The rebuttal already corrected this. Use `experiments/retrieval/run_quadtree_baselines.py` or `experiments/estimation/run_molecular_estimation.py` for CWS estimates.
